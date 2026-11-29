@@ -242,11 +242,13 @@ private fun Barogram(look: Look, from: LocalDate, modifier: Modifier) {
             val lo = tapeByDay.values.min() - 2f
             val hi = tapeByDay.values.max() + 2f
             val p = Path()
-            var started = false
+            // a day without pressure breaks the line: no straight guess across the gap
+            var last = -9
             for (d in 1..n) {
                 val v = tapeByDay[d] ?: continue
                 val px = x(d.toFloat()); val py = y((v - lo) / (hi - lo))
-                if (!started) { p.moveTo(px, py); started = true } else p.lineTo(px, py)
+                if (d - last > 1) p.moveTo(px, py) else p.lineTo(px, py)
+                last = d
             }
             drawPath(p, ice.copy(alpha = .8f), style = Stroke(1.6.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 6f))))
         }

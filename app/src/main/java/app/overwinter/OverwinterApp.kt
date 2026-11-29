@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import androidx.core.content.FileProvider
 import app.overwinter.data.Barometer
+import app.overwinter.data.Outside
 import app.overwinter.data.DemoSeed
 import app.overwinter.data.Settings
 import app.overwinter.data.SettingsStore
@@ -62,6 +63,26 @@ class AppContainer(context: Context) {
     }
 
     fun names(): List<String> = app.resources.getStringArray(R.array.cyclones).toList()
+
+    /**
+     * The weather outside (#2): the sky now for the scene, and – when the phone has no barometer – the city's
+     * pressure on the barograph tape, hour by hour, so the barogram and the pressure rules work without one.
+     */
+    suspend fun fetchOutside() = withContext(Dispatchers.IO) {
+        val s = settings.now()
+        if (!s.outside || s.city.isBlank()) return@withContext
+        val hours = Outside.hours(s.lat, s.lon)
+        if (hours.isEmpty()) return@withContext
+        val now = System.currentTimeMillis()
+        val cur = hours.filter { it.at <= now }.maxByOrNull { it.at } ?: hours.first()
+        settings.update { it.copy(sky = Outside.sky(cur.code).name, skyAt = now, temp = cur.temp) }
+        if (!Barometer.has(app)) {
+            val tape = store.baro()
+            val have = tape.map { it.at / 3_600_000L }.toSet()
+            val add = hours.filter { it.at <= now && it.at / 3_600_000L !in have }.map { Baro(it.at, it.hpa) }
+            if (add.isNotEmpty()) { store.putBaro((tape + add).sortedBy { it.at }.takeLast(24 * 120)); refreshBaro() }
+        }
+    }
 
     /** Reads the barometer now and puts it on the tape. */
     suspend fun readBaro(): Float? {

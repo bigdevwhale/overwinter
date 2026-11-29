@@ -81,7 +81,7 @@ fun StationScreen(look: Look, s: Settings, nav: Nav) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
             Gap(4.dp)
             StationScene(
-                SceneState(look.built.toSet(), last?.wind ?: 3, last?.cloud ?: 2, look.drift, recent, C.dark),
+                SceneState(look.built.toSet(), last?.wind ?: 3, last?.cloud ?: 2, look.drift, recent, C.dark, s),
                 Modifier.fillMaxWidth().height(250.dp).clip(Round).border(1.dp, C.line, Round),
             )
             Gap(12.dp)

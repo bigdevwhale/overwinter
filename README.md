@@ -6,7 +6,7 @@
 
 ### A wellbeing diary kept like a polar station
 
-*You are wintering alone at a polar station, and the station is your body. Three times a day comes a synoptic term: ten seconds to read the instruments and send a report to the mainland. Energy is the wind, mood is the cloud cover, pain is precipitation over a map of the body. Bad spells get names, as cyclones do, and you can see where they ended. The station grows with every term you keep, not with good days. Free, no ads, no internet.*
+*You are wintering alone at a polar station, and the station is your body. Three times a day comes a synoptic term: ten seconds to read the instruments and send a report to the mainland. Energy is the wind, mood is the cloud cover, pain is precipitation over a map of the body. Bad spells get names, as cyclones do, and you can see where they ended. The station grows with every term you keep, not with good days. Free, no ads, no accounts.*
 
 [![Android CI](https://github.com/bigdevwhale/overwinter/actions/workflows/android.yml/badge.svg)](https://github.com/bigdevwhale/overwinter/actions/workflows/android.yml)
 ![Android 11+](https://img.shields.io/badge/Android-11%2B-3C9D50?logo=android&logoColor=white)
@@ -55,7 +55,7 @@ The report goes out as a telegram in five-figure groups, as real stations send t
 - 90-day shifts with a short summary.
 - Polar day and polar night themes.
 
-The journal stays on the phone. The app has no internet permission, no account, no ads, no analytics.
+The journal stays on the phone. No account, no ads, no analytics. The app goes online only if you turn on the weather outside, and then sends just the city coordinates to Open-Meteo.
 
 ## Build
 

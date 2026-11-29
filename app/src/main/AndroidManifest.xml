@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- No INTERNET: the journal never leaves the phone, except as a PDF you share yourself. -->
+    <!-- The journal never leaves the phone, except as a PDF you share yourself. The network is used only for the weather
+         outside the window (#2), when it's switched on: the city's coordinates go to Open-Meteo, nothing else. -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <!-- The call to each synoptic term. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 

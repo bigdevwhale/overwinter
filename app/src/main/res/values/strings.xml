@@ -30,7 +30,7 @@
     <string name="ob3_t">Call sign</string>
     <string name="ob3">What should your station be called? The name goes at the top of every telegram.</string>
     <string name="ob3_terms">The terms are at 09:00, 15:00 and 21:00. You can move them in the settings, and a quiet notification will call you to each.</string>
-    <string name="ob3_private">The journal lives only on this phone. The app has no internet access. A report for a doctor is made only when you ask for it.</string>
+    <string name="ob3_private">The journal lives only on this phone and is never sent anywhere. A report for a doctor is made only when you ask for it.</string>
     <string name="open_station">Open the station</string>
     <string name="callsign">Station call sign</string>
     <string name="callsign_note">Up to twelve letters. It\'s only for you and your telegrams.</string>
@@ -46,11 +46,12 @@
     <string name="term_tomorrow">Today\'s terms are done. The morning one is at %1$s.</string>
     <string name="term_extra">An extra observation</string>
     <string name="baro">Barometer</string>
+    <string name="weather_t">Pressure and weather</string>
     <string name="baro_3h">%1$s in 3 h</string>
     <string name="baro_24h">%1$s hPa over the day</string>
     <string name="baro_warn">The pressure is falling. Last time, days like this brought a headache: keep the pill close.</string>
     <string name="baro_yes">The phone has a barometer. Once an hour the station writes down the pressure, to look for a link with how you feel.</string>
-    <string name="baro_no">This phone has no barometer, so the station works without pressure.</string>
+    <string name="baro_no">This phone has no barometer. The pressure can come from the weather outside.</string>
     <string name="forecast">Forecast</string>
     <string name="fc_ask">What will tomorrow be like?</string>
     <string name="fc_later">In the evening you can make a forecast for tomorrow, and the station will make its own.</string>
@@ -196,7 +197,7 @@
     <string name="lang_ru" translatable="false">Русский</string>
     <string name="lang_en" translatable="false">English</string>
     <string name="about_t">Where it all lives</string>
-    <string name="about_b">Only on this phone. The app has no internet access and no accounts. The barometer is read on the phone itself. A report leaves the phone only when you share it.</string>
+    <string name="about_b">Only on this phone, with no accounts. The app goes online only when the weather outside is on, and then asks just for the weather at the city coordinates. The barometer is read on the phone itself. A report leaves the phone only when you share it.</string>
     <string name="version">Version %1$s</string>
     <string name="community">Community</string>
     <string name="community_text">Overwinter is made by one person. Bugs, ideas and news go through the StillCraft bot in Telegram.</string>
@@ -208,6 +209,20 @@
     <string name="community_follow_sub">A message when a new version is out</string>
     <string name="community_chat">StillCraft chat</string>
     <string name="community_chat_sub">Talk to other people who use the apps</string>
+    <string name="land_t">Landscape</string>
+    <string name="land_polar">Polar station</string>
+    <string name="land_island">Ocean island</string>
+    <string name="land_tundra">Tundra</string>
+    <string name="land_desert">Desert</string>
+    <string name="land_mountains">Mountains</string>
+    <string name="land_taiga">Taiga</string>
+    <string name="season_real">Seasons as outside</string>
+    <string name="season_real_b">The station lives by your calendar: it thaws in spring and turns gold in autumn. Otherwise each landscape keeps its own season.</string>
+    <string name="outside">Weather outside</string>
+    <string name="outside_b">Every few hours the station looks up the weather in your city: rain, snow and fog show in the picture, and if the phone has no barometer the pressure goes on the barogram. Only the city\'s coordinates leave the phone; the journal stays on it.</string>
+    <string name="outside_city">City: %1$s</string>
+    <string name="outside_find">Your city</string>
+    <string name="outside_change">Another city</string>
     <plurals name="terms">
         <item quantity="one">%1$d term observed</item>
         <item quantity="other">%1$d terms observed</item>

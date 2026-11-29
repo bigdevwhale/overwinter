@@ -1,5 +1,6 @@
 package app.overwinter.ui.art
 
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -35,6 +36,10 @@ data class SceneState(
     val drift: Int,
     val guests: Set<Rare>,
     val night: Boolean,
+    /** The painted station's land, season and settings (#7, #2). */
+    val settings: app.overwinter.data.Settings = app.overwinter.data.Settings(),
+    val land: String = settings.land,
+    val season: String = Art.season(settings),
 )
 
 private object Pal {
@@ -54,7 +59,10 @@ private object Pal {
 fun StationScene(s: SceneState, modifier: Modifier, still: Boolean = false) {
     val inf = rememberInfiniteTransition(label = "scene")
     val t by inf.animateFloat(0f, 1f, infiniteRepeatable(tween(12_000, easing = LinearEasing), RepeatMode.Restart), label = "t")
-    Canvas(modifier) { scene(s, if (still) 0.3f else t) }
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val p = androidx.compose.runtime.remember(s.built, s.guests, s.land, s.season) { painting(ctx, s) }
+    // the painted station (#7); the drawn one stays for a landscape whose picture is missing
+    Canvas(modifier.clipToBounds()) { if (p.land != null) painted(s, p, if (still) 0.3f else t) else scene(s, if (still) 0.3f else t) }
 }
 
 fun DrawScope.scene(s: SceneState, t: Float) {
@@ -146,7 +154,7 @@ fun DrawScope.scene(s: SceneState, t: Float) {
     }
 }
 
-private fun DrawScope.aurora(w: Float, ground: Float, u: Float, t: Float, night: Boolean) {
+internal fun DrawScope.aurora(w: Float, ground: Float, u: Float, t: Float, night: Boolean) {
     val greens = listOf(Color(0x006CEFB4), Color(0xAA6CEFB4), Color(0x336CB4EF), Color(0x00000000))
     for (band in 0 until 3) {
         val p = Path()

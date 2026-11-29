@@ -1,5 +1,12 @@
 package app.overwinter
 
+import app.overwinter.domain.Building
+import app.overwinter.domain.Rare
+import app.overwinter.ui.art.SceneState
+import app.overwinter.ui.art.StationScene
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.unit.dp
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -7,7 +14,6 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.test.core.app.ApplicationProvider
 import app.overwinter.data.DemoSeed
 import app.overwinter.data.Settings
-import app.overwinter.domain.Rare
 import app.overwinter.ui.Overlay
 import app.overwinter.ui.Root
 import app.overwinter.ui.Tab
@@ -93,6 +99,18 @@ abstract class ScreensBase {
     @Test fun log() = screen("4-barogram", Tab.LOG, wait = s(R.string.log_legend).take(10))
     @Test fun book() = screen("5-manual", Tab.BOOK, wait = s(R.string.rule_keep))
     @Test fun rare() = screen("6-rare", Tab.STATION, Overlay.Rare, s(R.string.rare_b).take(10))
+    /** #7: the painted station in every land, its season, by day and by night, with every building and guest. */
+    @Test fun lands() {
+        val all = Building.entries.toSet()
+        val guests = setOf(Rare.FOX, Rare.BEAR, Rare.OWL, Rare.DEER)
+        shot("8-lands", null) {
+            androidx.compose.foundation.layout.Column {
+                for ((land, season) in listOf("polar" to "winter", "island" to "summer", "tundra" to "autumn", "desert" to "summer", "mountains" to "spring", "taiga" to "winter"))
+                    StationScene(SceneState(all, 5, 3, if (land == "desert") 4 else 0, guests, land == "taiga",
+                        land = land, season = season), androidx.compose.ui.Modifier.fillMaxWidth().height(136.dp), still = true)
+            }
+        }
+    }
     @Test fun settings() = screen("7-settings", Tab.STATION, Overlay.Settings, s(R.string.theme_dark))
 }
 

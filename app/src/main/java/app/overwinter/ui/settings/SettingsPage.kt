@@ -104,9 +104,26 @@ fun SettingsPage(s: Settings, nav: Nav) {
             Btn(stringResource(R.string.gear_edit_long), { nav.open(Overlay.Gear) }, Modifier.fillMaxWidth(), kind = Kind.QUIET)
             Gap(20.dp)
 
-            Caps(stringResource(R.string.baro))
+            // where the station stands and its season (#7)
+            Caps(stringResource(R.string.land_t))
+            Gap(8.dp)
+            androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                LANDS.forEach { (id, r) -> Chip(stringResource(r), s.land == id, { c.write { settings.update { it.copy(land = id) } } }) }
+            }
+            Gap(10.dp)
+            Toggle(stringResource(R.string.season_real), stringResource(R.string.season_real_b), s.realSeason) { on -> c.write { settings.update { it.copy(realSeason = on) } } }
+            Gap(20.dp)
+
+            // the weather outside the window (#2)
+            Caps(stringResource(R.string.weather_t))
             Gap(6.dp)
             Text(stringResource(if (Barometer.has(ctx)) R.string.baro_yes else R.string.baro_no), style = T.Small)
+            Gap(10.dp)
+            Toggle(stringResource(R.string.outside), stringResource(R.string.outside_b), s.outside) { on ->
+                save { it.copy(outside = on) }
+                if (on && s.city.isNotBlank()) c.write { fetchOutside() }
+            }
+            if (s.outside) OutsideCity(s)
             Gap(20.dp)
 
             Caps(stringResource(R.string.theme))
@@ -143,6 +160,40 @@ fun SettingsPage(s: Settings, nav: Nav) {
             Text(stringResource(R.string.version, BuildConfig.VERSION_NAME), style = T.Small)
             Gap(24.dp)
         }
+    }
+}
+
+private val LANDS = listOf("polar" to R.string.land_polar, "island" to R.string.land_island, "tundra" to R.string.land_tundra,
+    "desert" to R.string.land_desert, "mountains" to R.string.land_mountains, "taiga" to R.string.land_taiga)
+
+/** The city the weather is fetched for: a name typed, then one picked from what Open-Meteo knows. */
+@Composable
+private fun OutsideCity(s: Settings) {
+    val ctx = LocalContext.current
+    val c = ctx.container
+    var q by remember { mutableStateOf("") }
+    var found by remember { mutableStateOf<List<app.overwinter.data.Outside.Place>>(emptyList()) }
+    var busy by remember { mutableStateOf(false) }
+    val focus = androidx.compose.ui.platform.LocalFocusManager.current
+    val lang = if (java.util.Locale.getDefault().language == "ru") "ru" else "en"
+    LaunchedEffect(q) {
+        if (q.trim().length < 2) { found = emptyList(); return@LaunchedEffect }
+        delay(500); busy = true
+        found = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { app.overwinter.data.Outside.search(q, lang) }
+        busy = false
+    }
+    Gap(8.dp)
+    if (s.city.isNotBlank()) {
+        Text(stringResource(R.string.outside_city, s.city) + if (s.skyAt > 0) " · " + "%.0f°".format(s.temp) else "", style = T.Body)
+        Gap(6.dp)
+    }
+    Field(q, { q = it }, Modifier.fillMaxWidth(), stringResource(if (s.city.isBlank()) R.string.outside_find else R.string.outside_change))
+    if (busy) Text("…", style = T.Small)
+    found.forEach { p ->
+        Text(p.label, style = T.Body, modifier = Modifier.fillMaxWidth().clickable {
+            q = ""; found = emptyList(); focus.clearFocus()
+            c.write { settings.update { it.copy(city = p.name, lat = p.lat, lon = p.lon, sky = "", skyAt = 0) }; replan(); fetchOutside() }
+        }.padding(vertical = 8.dp))
     }
 }
 

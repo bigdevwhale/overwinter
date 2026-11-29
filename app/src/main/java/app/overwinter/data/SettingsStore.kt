@@ -28,6 +28,19 @@ data class Settings(
     val sound: Boolean = true,
     /** The day the station opened, as an epoch day; the shifts count from it. */
     val started: Long = LocalDate.now().toEpochDay(),
+    /** Where the station stands (#7): polar, island, tundra, desert, mountains, taiga. */
+    val land: String = "polar",
+    /** The season of the scene: true – as outside, by the month (and the hemisphere of the city); false – the land's own. */
+    val realSeason: Boolean = false,
+    /** The weather outside the window (#2): fetched only when on; the city it's fetched for. */
+    val outside: Boolean = false,
+    val city: String = "",
+    val lat: Double = 0.0,
+    val lon: Double = 0.0,
+    /** The sky outside at the last fetch (an Outside.Sky name), when it was, and the temperature. */
+    val sky: String = "",
+    val skyAt: Long = 0,
+    val temp: Float = 0f,
 ) {
     val startDate: LocalDate get() = LocalDate.ofEpochDay(started)
 }
@@ -45,6 +58,15 @@ class SettingsStore(context: Context) {
         remind = this[REMIND] ?: true,
         sound = this[SOUND] ?: true,
         started = this[STARTED] ?: LocalDate.now().toEpochDay(),
+        land = this[LAND] ?: "polar",
+        realSeason = this[REAL_SEASON] ?: false,
+        outside = this[OUTSIDE] ?: false,
+        city = this[CITY] ?: "",
+        lat = this[LAT]?.toDoubleOrNull() ?: 0.0,
+        lon = this[LON]?.toDoubleOrNull() ?: 0.0,
+        sky = this[SKY] ?: "",
+        skyAt = this[SKY_AT] ?: 0,
+        temp = this[TEMP]?.toFloatOrNull() ?: 0f,
     )
 
     suspend fun now(): Settings = settings.first()
@@ -59,6 +81,15 @@ class SettingsStore(context: Context) {
             it[REMIND] = s.remind
             it[SOUND] = s.sound
             it[STARTED] = s.started
+            it[LAND] = s.land
+            it[REAL_SEASON] = s.realSeason
+            it[OUTSIDE] = s.outside
+            it[CITY] = s.city
+            it[LAT] = s.lat.toString()
+            it[LON] = s.lon.toString()
+            it[SKY] = s.sky
+            it[SKY_AT] = s.skyAt
+            it[TEMP] = s.temp.toString()
         }
     }
 
@@ -70,5 +101,14 @@ class SettingsStore(context: Context) {
         val REMIND = booleanPreferencesKey("remind")
         val SOUND = booleanPreferencesKey("sound")
         val STARTED = longPreferencesKey("started")
+        val LAND = stringPreferencesKey("land")
+        val REAL_SEASON = booleanPreferencesKey("realSeason")
+        val OUTSIDE = booleanPreferencesKey("outside")
+        val CITY = stringPreferencesKey("city")
+        val LAT = stringPreferencesKey("lat")
+        val LON = stringPreferencesKey("lon")
+        val SKY = stringPreferencesKey("sky")
+        val SKY_AT = longPreferencesKey("skyAt")
+        val TEMP = stringPreferencesKey("temp")
     }
 }

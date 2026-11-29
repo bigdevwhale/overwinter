@@ -6,6 +6,22 @@ line "<!-- tg", then 2-4 short lines in Russian for users (what is new, what is 
 then close it like any HTML comment. The release notes carry it, and the chat bot posts those lines.
 -->
 
+## [1.2.0] - 2026-11-29
+
+### Added
+- Other stations (#7): besides the polar station there are an ocean island, tundra, desert, mountains and taiga, each painted in four seasons. The buildings and the visiting animals are painted too, and each landscape has its own guests.
+- Seasons as outside: the station can follow your calendar (thaw in spring, gold in autumn, the hemisphere of your city respected) or keep its landscape's own season.
+- Weather outside (#2), off by default: pick your city and every few hours the station looks up its weather. Rain, snow, fog and overcast show in the picture, and on a phone with no barometer the city's pressure goes on the barogram, so the pressure rules work there too. Only the city coordinates are sent, to Open-Meteo.
+
+### Fixed
+- The pressure line on the barogram no longer draws a straight guess across days with no readings.
+
+<!-- tg
+Новые станции: остров, тундра, пустыня, горы и тайга, у каждой четыре времени года и свои звери. Всё нарисовано заново
+Станция может жить по вашему календарю: весной тает, осенью желтеет
+Погода за окном (по желанию): дождь, снег и туман из вашего города появляются на картинке, а если в телефоне нет барометра – давление ложится на барограмму
+-->
+
 ## [1.1.0] - 2026-11-20
 
 ### Added

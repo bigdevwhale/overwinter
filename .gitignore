@@ -12,3 +12,5 @@
 *.keystore
 *.jks
 /design
+/art
+__pycache__/

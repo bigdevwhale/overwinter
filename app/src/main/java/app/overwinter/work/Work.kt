@@ -34,6 +34,7 @@ object Work {
     private const val CHANNEL = "terms"
     private const val TERM = "term"
     private const val BARO = "baro"
+    private const val OUTSIDE = "outside"
 
     /** The next term after [now] and its slot. */
     fun nextTerm(hours: List<Int>, now: LocalDateTime): Pair<LocalDateTime, Slot> {
@@ -63,6 +64,10 @@ object Work {
         if (s.onboarded && Barometer.has(ctx)) {
             wm.enqueueUniquePeriodicWork(BARO, ExistingPeriodicWorkPolicy.KEEP, PeriodicWorkRequestBuilder<BaroWorker>(1, TimeUnit.HOURS).build())
         }
+        // the weather outside (#2): every three hours, on any network, only when switched on
+        if (s.onboarded && s.outside && s.city.isNotBlank()) wm.enqueueUniquePeriodicWork(OUTSIDE, ExistingPeriodicWorkPolicy.KEEP,
+            PeriodicWorkRequestBuilder<OutsideWorker>(3, TimeUnit.HOURS).setConstraints(androidx.work.Constraints.Builder().setRequiredNetworkType(androidx.work.NetworkType.CONNECTED).build()).build())
+        else wm.cancelUniqueWork(OUTSIDE)
     }
 
     fun post(ctx: Context, slot: Slot) {
@@ -96,6 +101,10 @@ class TermWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
         Work.plan(applicationContext, s)
         return Result.success()
     }
+}
+
+class OutsideWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
+    override suspend fun doWork(): Result { applicationContext.container.fetchOutside(); return Result.success() }
 }
 
 class BaroWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
