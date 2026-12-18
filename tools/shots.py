@@ -19,6 +19,8 @@ def main():
         out = ROOT / f"docs/screenshots/{lang}"
         out.mkdir(parents=True, exist_ok=True)
         for f in sorted((ROOT / f"app/build/art/screens-{lang}").glob("*.png")):
+            if f.stem == "8-lands":  # the landscape sheet is for checking art, not a screenshot
+                continue
             im = Image.open(f).convert("RGB")
             im = im.resize((WIDTH, round(im.height * WIDTH / im.width)), Image.LANCZOS)
             im.save(out / f"{f.stem}.jpg", quality=86, optimize=True)
