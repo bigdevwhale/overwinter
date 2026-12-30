@@ -84,7 +84,10 @@ fun Root(s: Settings, tab: Tab = Tab.STATION, overlay: Overlay? = null, now: Lon
     val observe by remember { c.observe }.collectAsState()
     val nav = remember { Nav(tab, overlay) }
     val names = remember { c.names() }
-    val look = remember(journal, tape, s.started, now) {
+    // The hour moves on while the app sleeps: a fresh look at the clock each time it comes back.
+    var woke by remember { mutableStateOf(0) }
+    androidx.lifecycle.compose.LifecycleResumeEffect(Unit) { woke++; onPauseOrDispose { } }
+    val look = remember(journal, tape, s.started, now, woke) {
         val t = now ?: System.currentTimeMillis()
         Look(journal, tape, names, java.time.Instant.ofEpochMilli(t).atZone(java.time.ZoneId.systemDefault()).toLocalDate(), t, s.startDate)
     }

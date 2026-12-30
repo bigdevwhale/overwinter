@@ -2,6 +2,12 @@ package app.overwinter
 
 import app.overwinter.domain.Building
 import app.overwinter.domain.Rare
+import app.overwinter.ui.Nav
+import app.overwinter.ui.log.LogScreen
+import app.overwinter.data.Look
+import app.overwinter.domain.Journal
+import app.overwinter.domain.Slot
+import app.overwinter.domain.Obs
 import app.overwinter.ui.art.SceneState
 import app.overwinter.ui.art.StationScene
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -111,6 +117,36 @@ abstract class ScreensBase {
             }
         }
     }
+    /** #9, #11: the scene follows the readings – calm and gale, clear and overcast, fog, and pain of every level. */
+    @Test fun weathers() {
+        val some = setOf(Building.HUT, Building.SCREEN, Building.VANE, Building.MAST)
+        fun st(wind: Int, cloud: Int, pain: Int, vis: Int, land: String = "island", season: String = "summer", night: Boolean = false) =
+            SceneState(some, wind, cloud, 0, emptySet(), night, land = land, season = season, pain = pain, vis = vis)
+        shot("9-weathers", null) {
+            androidx.compose.foundation.layout.Column {
+                for ((l, r) in listOf(
+                    st(12, 0, 0, 3) to st(0, 8, 0, 3), st(4, 4, 1, 3) to st(8, 6, 3, 3), st(2, 5, 0, 0) to st(5, 2, 0, 3, night = true),
+                    st(3, 4, 2, 3, "desert") to st(6, 6, 2, 1, "polar", "winter"), st(5, 7, 3, 3, "taiga", "winter", true) to st(9, 1, 0, 3, "taiga", "autumn"),
+                )) androidx.compose.foundation.layout.Row {
+                    for (x in listOf(l, r)) StationScene(x, androidx.compose.ui.Modifier.weight(1f).height(170.dp), still = true)
+                }
+            }
+        }
+    }
+
+    /** #13: two lows side by side on the tape, and one at its right edge. */
+    @Test fun neighbours() {
+        val st = seed()
+        val zone = ZoneId.systemDefault()
+        val obs = (0 until 29).map { d ->
+            val bad = d in 6..7 || d in 9..11 || d in 26..28
+            Obs("n$d", now.toLocalDate().minusDays(28L - d).atTime(9, 0).atZone(zone).toInstant().toEpochMilli(),
+                Slot.MORNING, if (bad) 1 else 4, if (bad) 8 else 4, 2)
+        }
+        val look = Look(Journal(obs), emptyList(), app.container.names(), now.toLocalDate(), nowMs, now.toLocalDate().minusDays(60))
+        shot("4-neighbours", s(R.string.log_legend).take(10)) { LogScreen(look, st, Nav(Tab.LOG, null)) }
+    }
+
     @Test fun settings() = screen("7-settings", Tab.STATION, Overlay.Settings, s(R.string.theme_dark))
 }
 

@@ -59,6 +59,9 @@
     <string name="fc_hit">Прогноз оправдался.</string>
     <string name="fc_miss">На этот раз нет. Погоду угадать трудно.</string>
     <string name="fc_tomorrow_mine">Ваш прогноз на завтра: %1$s.</string>
+    <string name="fc_night_mine">Ваш прогноз на наступающий день: %1$s.</string>
+    <string name="fc_ask_night">Каким будет наступающий день?</string>
+    <string name="fc_change">Изменить прогноз</string>
     <string name="fc_tomorrow_station">Прогноз станции: %1$s.</string>
     <string name="fc_score">Ваши прогнозы оправдываются на %1$d%% (проверено: %2$d)</string>
     <string name="keeper">Наблюдатель</string>

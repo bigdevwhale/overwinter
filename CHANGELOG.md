@@ -6,6 +6,26 @@ line "<!-- tg", then 2-4 short lines in Russian for users (what is new, what is 
 then close it like any HTML comment. The release notes carry it, and the chat bot posts those lines.
 -->
 
+## [1.3.0] - 2026-12-30
+
+### Added
+- The forecast for tomorrow can be changed (#8): all evening, and after midnight until the morning term, while the new day has no observation yet. The station's own forecast stays as it was.
+
+### Changed
+- The picture of the station follows your readings (#9, #11). Rain or snow falls only when there is pain, and the stronger it is, the heavier; in the desert it is blown sand. A low mood greys the sky, a foggy head brings fog, and the windsock hangs in a calm and flies in a gale. The weather outside, when switched on, still has the last word.
+- Day and night at the station follow the clock and the season, not the dark theme.
+
+### Fixed
+- Names of neighbouring cyclones on the barogram no longer cover each other (#13).
+- After a long time in the background the app no longer shows yesterday's day and hour.
+
+<!-- tg
+Картинка станции теперь зависит от ваших отметок: дождь или снег идёт, только если что-то болит, в плохом настроении небо сереет, а конус вытягивается, когда сил много
+День и ночь на станции идут по часам: в тёмной теме больше не вечная ночь
+Прогноз на завтра можно поменять вечером и даже ночью, до утреннего срока
+Имена соседних циклонов на барограмме больше не накладываются
+-->
+
 ## [1.2.0] - 2026-11-29
 
 ### Added

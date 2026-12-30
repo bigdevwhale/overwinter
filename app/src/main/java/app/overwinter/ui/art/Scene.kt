@@ -23,6 +23,7 @@ import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.translate
 import app.overwinter.domain.Building
 import app.overwinter.domain.Rare
+import app.overwinter.domain.Sight
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.min
@@ -40,6 +41,9 @@ data class SceneState(
     val settings: app.overwinter.data.Settings = app.overwinter.data.Settings(),
     val land: String = settings.land,
     val season: String = Art.season(settings),
+    /** Pain falls as rain or snow, a foggy head is fog (#9, #11). */
+    val pain: Int = 0,
+    val vis: Int = 3,
 )
 
 private object Pal {
@@ -144,14 +148,15 @@ fun DrawScope.scene(s: SceneState, t: Float) {
         drawPath(drift, if (s.night) Color(0xFFCAD8EA) else Color.White)
     }
 
-    // Snowfall, slanted by the wind.
-    val flakes = (s.wind * 6 + if (s.cloud >= 6) 25 else 0).coerceAtMost(90)
+    // Snowfall is pain, slanted by the wind.
+    val flakes = Sight.falling(s.pain)
     val slant = s.wind / 12f
     for (i in 0 until flakes) {
         val fx = ((i * 97 % 360) / 360f + t * (0.4f + slant * 2f) + i * .013f) % 1f
         val fy = ((i * 53 % 260) / 260f + t * (1.5f + (i % 3) * .5f)) % 1f
         drawCircle(Color.White.copy(alpha = .8f), (1f + (i % 3) * .6f) * u, Offset(fx * w - slant * fy * 60f * u, fy * h))
     }
+    if (Sight.fog(s.vis) > 0f) drawRect(Color(0xFFE8EDF1).copy(alpha = Sight.fog(s.vis)))
 }
 
 internal fun DrawScope.aurora(w: Float, ground: Float, u: Float, t: Float, night: Boolean) {

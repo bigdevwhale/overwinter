@@ -59,6 +59,9 @@
     <string name="fc_hit">The forecast came true.</string>
     <string name="fc_miss">Not this time. Weather is hard to call.</string>
     <string name="fc_tomorrow_mine">Your forecast for tomorrow: %1$s.</string>
+    <string name="fc_night_mine">Your forecast for the coming day: %1$s.</string>
+    <string name="fc_ask_night">What will the coming day be like?</string>
+    <string name="fc_change">Change the forecast</string>
     <string name="fc_tomorrow_station">The station\'s: %1$s.</string>
     <string name="fc_score">Your forecasts come true %1$d%% of the time (%2$d checked)</string>
     <string name="keeper">Observer</string>

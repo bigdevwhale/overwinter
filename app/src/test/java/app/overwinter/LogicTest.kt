@@ -8,6 +8,7 @@ import app.overwinter.domain.Obs
 import app.overwinter.domain.Rain
 import app.overwinter.domain.Rare
 import app.overwinter.domain.Rules
+import app.overwinter.domain.Sight
 import app.overwinter.domain.Slot
 import app.overwinter.domain.Station
 import app.overwinter.domain.Telegram
@@ -34,6 +35,23 @@ class LogicTest {
     private fun at(day: Int, hour: Int) = start.plusDays(day.toLong()).atTime(hour, 0).toInstant(zone).toEpochMilli()
     private fun obs(day: Int, wind: Int, cloud: Int, gear: Set<String> = emptySet(), pain: Int = 0, hour: Int = 9) =
         Obs("o$day-$hour", at(day, hour), Slot.MORNING, wind, cloud, 2, if (pain > 0) listOf(Rain(Zones.HEAD, pain)) else emptyList(), gear = gear)
+
+    /** #9, #11: rain is pain and nothing else; energy only blows the sock out. */
+    @Test fun aPainlessDayIsDry() {
+        assertEquals(0, Sight.falling(0))
+        assertTrue(Sight.falling(1) < Sight.falling(2) && Sight.falling(2) < Sight.falling(3))
+        assertEquals(0f, Sight.fog(3)); assertEquals(0f, Sight.fog(2)); assertTrue(Sight.fog(0) > Sight.fog(1))
+        assertTrue(Sight.sock(0) > 60f); assertEquals(0f, Sight.sock(12)); assertTrue(Sight.sock(3) > Sight.sock(6))
+        assertTrue(Sight.night("winter", 18)); assertTrue(!Sight.night("summer", 18)); assertTrue(Sight.night("autumn", 2))
+    }
+
+    /** #13: neighbours' names take different rows, and a row is used again once it's free. */
+    @Test fun namesOfNeighboursDontOverlap() {
+        assertEquals(listOf(0, 1, 0), Sight.rows(listOf(0f to 75f, 36f to 111f, 90f to 165f), 6f))
+        // three names pressed to the right edge
+        assertEquals(listOf(0, 1, 2), Sight.rows(listOf(100f to 175f, 110f to 185f, 110f to 185f), 6f))
+        assertEquals(emptyList<Int>(), Sight.rows(emptyList(), 6f))
+    }
 
     @Test fun cyclonesGetNamesInOrder() {
         val list = (0 until 20).map { d -> if (d in 3..5 || d in 12..14) obs(d, 1, 8, pain = 2) else obs(d, 6, 2) }

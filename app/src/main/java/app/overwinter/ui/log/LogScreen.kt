@@ -44,6 +44,7 @@ import app.overwinter.data.Settings
 import app.overwinter.domain.Day
 import app.overwinter.domain.Obs
 import app.overwinter.domain.Telegram
+import app.overwinter.domain.Sight
 import app.overwinter.domain.Weather
 import app.overwinter.ui.Nav
 import app.overwinter.ui.art.Marks.precip
@@ -216,24 +217,28 @@ private fun Barogram(look: Look, from: LocalDate, modifier: Modifier) {
         .filterKeys { it >= from && it <= to }.mapKeys { idx(it.key) }.mapValues { e -> e.value.map { it.hpa }.average().toFloat() }
     Canvas(modifier.clip(Round).border(1.dp, grid, Round)) {
         drawRect(paper)
-        val top = 26.dp.toPx()
         val bottom = size.height - 22.dp.toPx()
         val left = 8.dp.toPx()
         val right = size.width - 8.dp.toPx()
         fun x(d: Float) = left + (right - left) * (d - 1) / (n - 1).coerceAtLeast(1)
+        // The names of the lows and highs: a name that would cover its neighbour goes a line lower (#13).
+        val names = fronts.map { f ->
+            val m = measurer.measure(if (f.low) "$lowMark ${f.name}" else highMark, TextStyle(fontFamily = Mono, fontSize = 11.sp, color = if (f.low) storm else fair))
+            m to (x(idx(maxOf(f.from, from)).toFloat()) - 4f).coerceAtMost(right - m.size.width)
+        }
+        val rows = Sight.rows(names.map { (m, at) -> at to at + m.size.width }, 6.dp.toPx())
+        val line = 14.dp.toPx()
+        val top = 26.dp.toPx() + line * (rows.maxOrNull() ?: 0)
         fun y(f: Float) = bottom - (bottom - top) * f
         for (d in 1..n) drawLine(grid.copy(alpha = if (from.plusDays(d - 1L).dayOfMonth == 1) 1f else .4f), Offset(x(d.toFloat()), top), Offset(x(d.toFloat()), bottom), 1f)
         for (k in 0..4) drawLine(grid.copy(alpha = .6f), Offset(left, y(k / 4f)), Offset(right, y(k / 4f)), 1f)
         // Lows and highs.
-        for (f in fronts) {
+        fronts.forEachIndexed { i, f ->
             val a = idx(maxOf(f.from, from)).toFloat()
             val b = idx(minOf(f.to, to)).toFloat()
             val col = if (f.low) storm else fair
             drawRect(col.copy(alpha = .16f), Offset(x(a) - 6f, top), Size(x(b) - x(a) + 12f, bottom - top))
-            val label = if (f.low) "$lowMark ${f.name}" else highMark
-            val st = TextStyle(fontFamily = Mono, fontSize = 11.sp, color = if (f.low) storm else fair)
-            val m = measurer.measure(label, st)
-            drawText(m, topLeft = Offset((x(a) - 4f).coerceAtMost(right - m.size.width), 5.dp.toPx()))
+            drawText(names[i].first, topLeft = Offset(names[i].second, 5.dp.toPx() + line * rows[i]))
         }
         // The low line: where it's a cyclone.
         drawLine(storm.copy(alpha = .5f), Offset(left, y(Weather.LOW)), Offset(right, y(Weather.LOW)), 1.5f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 6f)))

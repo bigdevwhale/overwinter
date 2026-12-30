@@ -18,6 +18,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import app.overwinter.ui.art.Art
+import app.overwinter.domain.Sight
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -81,7 +87,7 @@ fun StationScreen(look: Look, s: Settings, nav: Nav) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
             Gap(4.dp)
             StationScene(
-                SceneState(look.built.toSet(), last?.wind ?: 3, last?.cloud ?: 2, look.drift, recent, C.dark, s),
+                SceneState(look.built.toSet(), last?.wind ?: 3, last?.cloud ?: 2, look.drift, recent, Sight.night(Art.season(s), now.hour), s, pain = last?.pain ?: 0, vis = last?.vis ?: 3),
                 Modifier.fillMaxWidth().height(250.dp).clip(Round).border(1.dp, C.line, Round),
             )
             Gap(12.dp)
@@ -160,7 +166,7 @@ fun StationScreen(look: Look, s: Settings, nav: Nav) {
             }
 
             // Forecasts.
-            Forecasts(look, now)
+            Forecasts(look, s, now)
             Gap(12.dp)
 
             // The station and its keeper.
@@ -208,7 +214,7 @@ fun Progress(f: Float) {
 }
 
 @Composable
-private fun Forecasts(look: Look, now: LocalDateTime) {
+private fun Forecasts(look: Look, s: Settings, now: LocalDateTime) {
     val ctx = LocalContext.current
     val c = ctx.container
     val skies = Words.arr(ctx, R.array.sky)
@@ -224,17 +230,27 @@ private fun Forecasts(look: Look, now: LocalDateTime) {
             Gap(10.dp)
         }
         val tm = look.tomorrowForecast
-        if (tm != null) {
-            Text(stringResource(R.string.fc_tomorrow_mine, skies[tm.mine.ordinal]), style = T.Body)
-            Text(stringResource(R.string.fc_tomorrow_station, skies[tm.station.ordinal]), style = T.Small)
-        } else if (now.hour >= 17) {
-            Text(stringResource(R.string.fc_ask), style = T.Heading)
+        // After midnight tomorrow has become today: until its first term the forecast can still be changed (#8).
+        val night = tf?.takeIf { td == null && now.hour < s.hours[0] }
+        val made = tm ?: night
+        var change by remember(look.today) { mutableStateOf(false) }
+        if (made != null && !change) {
+            Text(stringResource(if (tm != null) R.string.fc_tomorrow_mine else R.string.fc_night_mine, skies[made.mine.ordinal]), style = T.Body)
+            Text(stringResource(R.string.fc_tomorrow_station, skies[made.station.ordinal]), style = T.Small)
+            Gap(8.dp)
+            Btn(stringResource(R.string.fc_change), { change = true }, kind = Kind.QUIET)
+        } else if (made != null || now.hour >= 17) {
+            Text(stringResource(if (made != null && tm == null) R.string.fc_ask_night else R.string.fc_ask), style = T.Heading)
             Gap(10.dp)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 for (sky in Sky.entries) {
                     Column(
-                        Modifier.weight(1f).clip(Small).border(1.dp, C.line, Small)
-                            .clickable { c.write { forecast(sky, look.stationForecast(look.today.plusDays(1))) } }
+                        Modifier.weight(1f).clip(Small).border(if (made?.mine == sky) 2.dp else 1.dp, if (made?.mine == sky) C.accent else C.line, Small)
+                            .clickable {
+                                val day = made?.day ?: look.today.plusDays(1)
+                                c.write { forecast(sky, made?.station ?: look.stationForecast(day), day) }
+                                change = false
+                            }
                             .padding(vertical = 10.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {

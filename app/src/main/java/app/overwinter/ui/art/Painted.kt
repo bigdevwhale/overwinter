@@ -4,6 +4,11 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.BitmapFactory
 import androidx.compose.ui.geometry.Offset
+import kotlin.math.cos
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.ClipOp
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -17,6 +22,7 @@ import androidx.compose.ui.unit.IntSize
 import app.overwinter.data.Settings
 import app.overwinter.domain.Building
 import app.overwinter.domain.Rare
+import app.overwinter.domain.Sight
 import java.time.LocalDate
 import kotlin.math.PI
 import kotlin.math.abs
@@ -83,6 +89,29 @@ private fun DrawScope.sprite(img: ImageBitmap, cx: Float, base: Float, hgt: Floa
         alpha = alpha, filterQuality = FilterQuality.High)
 }
 
+/** The windsock in its painting (167 × 216 px): where the cloth is, its ring, and the ties on the pole. */
+private val SOCK = Rect(77f, 49f, 167f, 93f)
+private val SOCK_AT = Offset(81f, 68f)
+private val SOCK_TIES = listOf(Offset(66f, 50f) to Offset(84f, 53f), Offset(66f, 77f) to Offset(79f, 82f))
+
+/** The vane with its sock let down or blown out by the wind (#9): the cloth is cut from the painting and turned on its ring. */
+private fun DrawScope.vane(img: ImageBitmap, cx: Float, base: Float, hgt: Float, wind: Int, t: Float) {
+    val k = hgt / 216f
+    val o = Offset(cx - 167f * k / 2, base - hgt)
+    fun at(p: Offset) = o + p * k
+    clipRect(o.x + 66f * k, o.y + SOCK.top * k, o.x + 168f * k, o.y + SOCK.bottom * k, ClipOp.Difference) { sprite(img, cx, base, hgt) }
+    val sway = sin((t * 2 * PI * (4 + wind)).toFloat()) * (1.5f + wind * .3f)
+    val turn = Sight.sock(wind) + sway
+    val a = turn / 180f * PI.toFloat()
+    for ((pole, ring) in SOCK_TIES) {
+        val d = ring - SOCK_AT
+        drawLine(Color(0xFF8C7F84), at(pole), at(SOCK_AT + Offset(d.x * cos(a) - d.y * sin(a), d.x * sin(a) + d.y * cos(a))), 1.2f * k)
+    }
+    rotate(turn, at(SOCK_AT)) {
+        clipRect(o.x + SOCK.left * k, o.y + SOCK.top * k, o.x + (SOCK.right + 1) * k, o.y + SOCK.bottom * k) { sprite(img, cx, base, hgt) }
+    }
+}
+
 fun DrawScope.painted(s: SceneState, p: Painting, t: Float) {
     val w = size.width; val h = size.height
     val ground = h * .72f
@@ -98,8 +127,8 @@ fun DrawScope.painted(s: SceneState, p: Painting, t: Float) {
         drawImage(img, dstOffset = IntOffset(((w - dw) / 2).roundToInt(), dy.roundToInt()), dstSize = IntSize(dw.roundToInt(), dh.roundToInt()), filterQuality = FilterQuality.High)
     }
     // Overcast and bad weather grey the sky; fog veils everything.
-    val grey = when { sky == "STORM" -> .42f; wet -> .3f; sky == "CLOUDY" -> .18f; sky == "CLEAR" -> 0f; else -> s.cloud / 8f * .28f }
-    if (grey > 0f) drawRect(Brush.verticalGradient(listOf(Color(0xFF6E7884).copy(alpha = grey), Color(0xFF6E7884).copy(alpha = grey * .4f)), 0f, ground), size = Size(w, ground))
+    val grey = when { sky == "STORM" -> .42f; wet -> .3f; sky == "CLOUDY" -> .18f; sky == "CLEAR" -> 0f; else -> s.cloud / 8f * .5f }
+    if (grey > 0f) drawRect(Brush.verticalGradient(listOf(Color(0xFF6E7884).copy(alpha = grey), Color(0xFF6E7884).copy(alpha = grey * .3f)), 0f, h))
     // Night: a deep blue wash and stars where the sky is clear.
     if (s.night) {
         drawRect(Color(0xFF0B1630).copy(alpha = .62f))
@@ -121,7 +150,8 @@ fun DrawScope.painted(s: SceneState, p: Painting, t: Float) {
     for (b in ORDER) {
         val img = p.buildings[b] ?: continue
         val sp = SPOTS.getValue(b)
-        sprite(img, w * sp.x, ground + sp.dy * u, sp.h * u)
+        if (b == Building.VANE) vane(img, w * sp.x, ground + sp.dy * u, sp.h * u, s.wind, t)
+        else sprite(img, w * sp.x, ground + sp.dy * u, sp.h * u)
     }
     // A night window glows in the hut.
     if (s.night && Building.HUT in s.built) Offset(w * .47f, ground - 22f * u).let { c -> drawCircle(Brush.radialGradient(listOf(Color(0x40FFD27A), Color(0x00FFD27A)), c, 40f * u), 40f * u, c) }
@@ -151,20 +181,24 @@ fun DrawScope.painted(s: SceneState, p: Painting, t: Float) {
         drawPath(drift, col)
     }
 
-    // Falling weather, slanted by the wind: snow in winter and the cold lands, rain elsewhere; the desert stays dry
-    // unless the sky outside says otherwise.
+    // Falling weather is pain (#9, #11), slanted by the wind: snow in winter and the cold lands, blown sand in the
+    // desert, rain elsewhere. The sky outside, when it is on, has the last word.
     val snow = when (sky) { "SNOW" -> true; "RAIN", "STORM" -> false; else -> s.season == "winter" && s.land != "island" && s.land != "desert" || s.land == "polar" && s.season != "summer" }
     val amount = when (sky) {
         "RAIN", "SNOW" -> 60; "STORM" -> 90; "CLEAR", "FOG", "CLOUDY" -> 0
-        else -> if (s.land == "desert") 0 else (s.wind * 6 + if (s.cloud >= 6) 25 else 0).coerceAtMost(90)
+        else -> Sight.falling(s.pain)
     }
+    val sand = sky == null && s.land == "desert"
     val slant = s.wind / 12f
     for (i in 0 until amount) {
         val fx = ((i * 97 % 360) / 360f + t * (0.4f + slant * 2f) + i * .013f) % 1f
         val fy = ((i * 53 % 260) / 260f + t * (if (snow) 1.5f + (i % 3) * .5f else 6f + (i % 3))) % 1f
         val x = fx * w - slant * fy * 60f * u; val y = fy * h
-        if (snow) drawCircle(Color.White.copy(alpha = .8f), (1f + (i % 3) * .6f) * u, Offset(x, y))
+        if (sand) drawLine(Color(0xFFD9A75E).copy(alpha = .8f), Offset(x, y), Offset(x - 12f * u, y + 2f * u), 1.4f * u)
+        else if (snow) drawCircle(Color.White.copy(alpha = .8f), (1f + (i % 3) * .6f) * u, Offset(x, y))
         else drawLine(Color(0xFFDCE6F0).copy(alpha = .55f), Offset(x, y), Offset(x - (2f + slant * 6f) * u, y + 9f * u), 1.1f * u)
     }
-    if (sky == "FOG") drawRect(Color(0xFFE8EDF1).copy(alpha = .45f))
+    // A foggy head is fog.
+    val fog = when (sky) { null -> Sight.fog(s.vis); "FOG" -> .45f; else -> 0f }
+    if (fog > 0f) drawRect((if (s.night) Color(0xFF9FB0C4) else Color(0xFFE8EDF1)).copy(alpha = fog))
 }

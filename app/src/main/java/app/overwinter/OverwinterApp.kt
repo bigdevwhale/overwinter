@@ -109,9 +109,8 @@ class AppContainer(context: Context) {
 
     suspend fun delete(id: String) = edit { j -> j.copy(obs = j.obs.filterNot { it.id == id }) }
 
-    /** My evening forecast for tomorrow; the station makes its own at the same moment. */
-    suspend fun forecast(mine: Sky, station: Sky) = edit { j ->
-        val day = LocalDate.now().plusDays(1)
+    /** My forecast for a day, made the evening before or changed later (#8); the station makes its own at the first go. */
+    suspend fun forecast(mine: Sky, station: Sky, day: LocalDate) = edit { j ->
         j.copy(forecasts = j.forecasts.filterNot { it.day == day } + Forecast(day, mine, station, System.currentTimeMillis()))
     }
 
